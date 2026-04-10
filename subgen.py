@@ -140,6 +140,7 @@ append = convert_to_bool(os.getenv('APPEND', False))
 reload_script_on_change = convert_to_bool(os.getenv('RELOAD_SCRIPT_ON_CHANGE', False))
 lrc_for_audio_files = convert_to_bool(os.getenv('LRC_FOR_AUDIO_FILES', True))
 custom_regroup = os.getenv('CUSTOM_REGROUP', 'cm_sl=84_sl=42++++++1')
+min_subtitle_duration = float(os.getenv('MIN_SUBTITLE_DURATION', 0.0))
 detect_language_length = int(os.getenv('DETECT_LANGUAGE_LENGTH', 30))
 detect_language_offset = int(os.getenv('DETECT_LANGUAGE_OFFSET', 0))
 model_cleanup_delay = int(os.getenv('MODEL_CLEANUP_DELAY', 30))
@@ -873,7 +874,7 @@ def asr_task_worker(task_data: dict) -> None:
         
         # Set result for blocking endpoint
         if result_container:
-            result_container.set_result(result.to_srt_vtt(filepath=None, word_level=word_level_highlight))
+            result_container.set_result(result.to_srt_vtt(filepath=None, word_level=word_level_highlight, min_dur=min_subtitle_duration))
 
     except Exception as e:
         logging.error(f"Error processing ASR (ID: {task_id}): {e}", exc_info=True)
@@ -1356,7 +1357,7 @@ def gen_subtitles(file_path: str, transcription_type: str, force_language: Langu
             write_lrc(result, subtitle_file_path)
         else:
             subtitle_file_path = name_subtitle(file_path, output_language)
-            result.to_srt_vtt(subtitle_file_path, word_level=word_level_highlight)
+            result.to_srt_vtt(subtitle_file_path, word_level=word_level_highlight, min_dur=min_subtitle_duration)
             
         # Trigger the downstream webhook
         send_completion_webhook(file_path, subtitle_file_path, output_language, transcription_type)

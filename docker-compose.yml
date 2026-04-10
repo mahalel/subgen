@@ -4,7 +4,7 @@ services:
       tty: true
       image: mccloud/subgen
       environment:
-         - "WHISPER_MODEL=medium"
+         - "WHISPER_MODEL=large-v3"
          - "WHISPER_THREADS=4"
          - "PROCADDEDMEDIA=True"
          - "PROCMEDIAONPLAY=False"
@@ -30,6 +30,9 @@ services:
          - "CUSTOM_MODEL_PROMPT="
          - "LRC_FOR_AUDIO_FILES=True"
          - "CUSTOM_REGROUP=cm_sl=84_sl=42++++++1"
+         - "TRANSCRIBE_OR_TRANSLATE=translate"
+         - "MIN_SUBTITLE_DURATION=1.5"
+         - "SUBGEN_KWARGS={'vad_filter': True, 'vad': True, 'repetition_penalty': 1.05, 'no_repeat_ngram_size': 3, 'condition_on_previous_text': False}"
       volumes:
          - "${TV}:/tv"
          - "${MOVIES}:/movies"
